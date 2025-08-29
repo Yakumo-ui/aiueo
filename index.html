@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <title>スマホで写真を撮る</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <style>
+    body {
+      font-family: 'Segoe UI', 'Noto Sans JP', sans-serif;
+      background: #f7f7fa;
+      margin: 0;
+      padding: 0;
+      text-align: center;
+    }
+    .container {
+      max-width: 520px;
+      margin: 24px auto;
+      background: #fff;
+      border-radius: 16px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+      padding: 24px 12px 32px 12px;
+    }
+    h1 {
+      font-size: 1.6em;
+      margin-bottom: 12px;
+      color: #333;
+    }
+    .camera-area {
+      margin-bottom: 18px;
+    }
+    video {
+      width: 100%;
+      max-width: 480px;
+      border: 2px solid #4a90e2;
+      border-radius: 12px;
+      background: #222;
+      margin-bottom: 10px;
+    }
+    .btn-group {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+    button {
+      flex: 1 1 120px;
+      padding: 14px 0;
+      font-size: 17px;
+      border-radius: 8px;
+      border: none;
+      background: #4a90e2;
+      color: #fff;
+      font-weight: bold;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+      transition: background 0.2s;
+      cursor: pointer;
+    }
+    button:hover, button:active {
+      background: #357abd;
+    }
+    .result-area {
+      margin-top: 24px;
+      background: #f0f4ff;
+      border-radius: 12px;
+      padding: 18px 8px;
+      box-shadow: 0 1px 6px rgba(74,144,226,0.08);
+    }
+    h2 {
+      font-size: 1.2em;
+      color: #357abd;
+      margin-bottom: 10px;
+    }
+    canvas {
+      width: 100%;
+      max-width: 480px;
+      border: 2px solid #357abd;
+      border-radius: 12px;
+      background: #fff;
+      margin-bottom: 10px;
+    }
+    #saveBtn {
+      background: #43b97f;
+    }
+    #saveBtn:hover, #saveBtn:active {
+      background: #2e8b57;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>📱 スマホで写真を撮る</h1>
+    <div class="camera-area">
+      <video id="camera" autoplay playsinline></video>
+      <div class="btn-group">
+        <button id="startBtn">背面カメラ</button>
+        <button id="selfieBtn">インカメラ</button>
+        <button id="snapBtn">写真を撮る</button>
+      </div>
+    </div>
+    <div class="result-area">
+      <h2>撮影した写真</h2>
+      <canvas id="snapshot"></canvas>
+      <button id="saveBtn">写真を保存</button>
+    </div>
+  </div>
+  <script>
+    // --- カメラ機能 ---
+    const video = document.getElementById('camera');
+    const canvas = document.getElementById('snapshot');
+    let stream = null;
+
+    async function startCamera(facingMode = "environment") {
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: facingMode },
+          audio: false
+        });
+        video.srcObject = stream;
+      } catch (err) {
+        console.error("カメラにアクセスできません:", err);
+        alert("カメラを利用できません。権限を確認してください。");
+      }
+    }
+
+    document.getElementById('startBtn').addEventListener('click', () => startCamera("environment"));
+    document.getElementById('selfieBtn').addEventListener('click', () => startCamera("user"));
+
+    document.getElementById('snapBtn').addEventListener('click', () => {
+      if (!stream) {
+        alert("カメラを起動してください。");
+        return;
+      }
+      const context = canvas.getContext('2d');
+      canvas.width = video.videoWidth;
+      canvas.height = video.videoHeight;
+      context.drawImage(video, 0, 0, canvas.width, canvas.height);
+    });
+
+    document.getElementById('saveBtn').addEventListener('click', () => {
+      if (canvas.width === 0 || canvas.height === 0) {
+        alert("写真を撮影してください。");
+        return;
+      }
+      const url = canvas.toDataURL('image/png');
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'photo.png';
+      a.click();
+    });
+  </script>
+</body>
+</html>
